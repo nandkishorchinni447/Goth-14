@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Brain Reactor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto;
+  background:radial-gradient(circle at top,#0f172a,#020617);
+  color:white;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.app{
+  width:100%;
+  max-width:420px;
+  padding:20px;
+  text-align:center;
+}
+
+h1{margin-bottom:8px}
+
+.stats{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:18px;
+  opacity:.9;
+}
+
+.gameBox{
+  height:150px;
+  border-radius:16px;
+  background:#020617;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  margin-bottom:20px;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  font-size:16px;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.primary{background:#2563eb;color:white}
+.danger{background:#dc2626;color:white}
+
+/* FAIL OVERLAY */
+.overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.7);
+  display:none;
+  align-items:flex-end;
+  justify-content:center;
+  z-index:1000;
+}
+
+.failCard{
+  width:100%;
+  max-width:420px;
+  background:#020617;
+  border-radius:20px 20px 0 0;
+  padding:20px;
+}
+
+.failHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:12px;
+}
+
+.close{
+  font-size:20px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <h1>🧠 Brain Reactor</h1>
+
+  <div class="stats">
+    <div>Score: <span id="score">0</span></div>
+    <div>❤️ <span id="hearts">3</span></div>
+    <div>Best: <span id="best">0</span></div>
+  </div>
+
+  <div class="gameBox" id="gameBox">Tap Start</div>
+
+  <button class="primary" onclick="startGame()">Start Game</button>
+</div>
+
+<!-- FAIL OVERLAY -->
+<div id="failOverlay" class="overlay">
+  <div class="failCard">
+    <div class="failHeader">
+      <strong>You Failed</strong>
+      <div class="close" onclick="closeFail()">✖</div>
+    </div>
+
+    <button class="primary" onclick="useHeart()">❤️ Use Heart</button>
+    <br><br>
+    <button class="danger" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<script>
+/* ===== GAME STATE ===== */
+let gameStarted = false;
+let gameRunning = false;
+let score = 0;
+let hearts = 3;
+let best = localStorage.getItem("best") || 0;
+let failTimer = null;
+
+/* INIT */
+document.getElementById("best").textContent = best;
+hideFail();
+
+/* ===== GAME LOGIC ===== */
+function startGame(){
+  gameStarted = true;
+  gameRunning = true;
+  score = 0;
+  hearts = 3;
+
+  updateUI();
+  document.getElementById("gameBox").textContent = "React Fast!";
+
+  clearTimeout(failTimer);
+  failTimer = setTimeout(triggerFail, 3000); // demo fail
+}
+
+function triggerFail(){
+  if(!gameRunning || !gameStarted) return;
+  gameRunning = false;
+  showFail();
+}
+
+/* ===== FAIL ACTIONS ===== */
+function useHeart(){
+  if(hearts <= 0) return;
+
+  hearts--;
+  hideFail();
+
+  gameRunning = true;
+  updateUI();
+
+  document.getElementById("gameBox").textContent = "Second Chance!";
+  clearTimeout(failTimer);
+  failTimer = setTimeout(triggerFail, 3000);
+}
+
+function goHome(){
+  hideFail();
+  gameRunning = false;
+  gameStarted = false;
+  score = 0;
+  updateUI();
+  document.getElementById("gameBox").textContent = "Tap Start";
+}
+
+function closeFail(){
+  hideFail();
+}
+
+/* ===== UI ===== */
+function showFail(){
+  document.getElementById("failOverlay").style.display = "flex";
+}
+
+function hideFail(){
+  document.getElementById("failOverlay").style.display = "none";
+}
+
+function updateUI(){
+  document.getElementById("score").textContent = score;
+  document.getElementById("hearts").textContent = hearts;
+  document.getElementById("best").textContent = best;
+}
+</script>
+
+</body>
+</html>
